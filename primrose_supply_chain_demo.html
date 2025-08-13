@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Primrose Logistics — Supply Chain Tracking (Demo)</title>
+  <style>
+    :root {
+      --bg: #0f172a;        /* slate-900 */
+      --card: #111827;      /* gray-900 */
+      --muted: #6b7280;     /* gray-500 */
+      --text: #e5e7eb;      /* gray-200 */
+      --brand: #22c55e;     /* green-500 */
+      --brand-2: #06b6d4;   /* cyan-500 */
+      --accent: #f59e0b;    /* amber-500 */
+      --danger: #ef4444;    /* red-500 */
+      --ok: #10b981;        /* emerald-500 */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html,body { margin:0; padding:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial; background: var(--bg); color: var(--text); }
+    a { color: var(--brand-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header.hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 56vh;
+      display: grid;
+      place-items: center;
+      padding: 40px 20px;
+      background: radial-gradient(1200px 500px at 70% 20%, rgba(6,182,212,.15), transparent),
+                  radial-gradient(800px 400px at 10% 80%, rgba(34,197,94,.12), transparent),
+                  #0b1220;
+    }
+    .hero-inner {
+      width: min(1200px, 92vw);
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .hero h1 { font-size: clamp(32px, 4vw, 54px); line-height: 1.1; margin: 0 0 16px; }
+    .hero p.lead { color: #cbd5e1; font-size: clamp(16px, 1.3vw, 18px); margin: 0 0 22px; }
+    .badges { display:flex; gap:10px; flex-wrap: wrap; }
+    .badge { padding:8px 12px; border-radius: 999px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); font-size:12px; color:#cbd5e1; }
+    .cta { display:flex; gap:12px; margin-top: 14px; flex-wrap: wrap; }
+    .btn {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(34,197,94,.25), rgba(34,197,94,.18));
+      color: white; font-weight: 600; letter-spacing: .2px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .btn.secondary { background: rgba(255,255,255,.04); }
+    .frame {
+      border-radius: var(--radius);
+      background: #0b1220;
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .hero .frame { aspect-ratio: 16 / 10; position: relative; }
+    .hero img.cover { position:absolute; inset:0; width:100%; height:100%; object-fit: cover; opacity:.5; filter: saturate(1.1) contrast(1.05) brightness(.95); }
+    .overlay-card {
+      position: absolute; right: 16px; bottom: 16px;
+      background: rgba(17,24,39,.75);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 14px; padding: 12px 14px; max-width: 80%;
+    }
+    .container { width: min(1200px, 92vw); margin: 40px auto; }
+    .grid { display: grid; gap: 18px; }
+    .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 960px){
+      .hero-inner { grid-template-columns: 1fr; }
+      .grid.cols-3 { grid-template-columns: 1fr; }
+      .grid.cols-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .muted { color: var(--muted); }
+    .stat { display:flex; align-items:center; gap:10px; padding:10px 12px; background: rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius: 12px; }
+    .kpi { font-size: 22px; font-weight:700; }
+    .flex { display:flex; gap: 12px; align-items:center; flex-wrap: wrap; }
+    .input, select {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0b1220; border: 1px solid rgba(255,255,255,.12);
+      color: #e5e7eb; border-radius: 12px; outline: none;
+    }
+    table { width:100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align:left; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    th { color:#cbd5e1; font-weight:600; background: rgba(255,255,255,.03); position: sticky; top:0; }
+    .status { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .3px; }
+    .s-created { background: rgba(99,102,241,.15); color:#c7d2fe; }
+    .s-intransit { background: rgba(6,182,212,.15); color:#a5f3fc; }
+    .s-atport { background: rgba(245,158,11,.15); color:#fde68a; }
+    .s-cleared { background: rgba(34,197,94,.15); color:#bbf7d0; }
+    .s-delivered { background: rgba(16,185,129,.15); color:#a7f3d0; }
+    .s-hold { background: rgba(239,68,68,.18); color:#fecaca; }
+    .hl { color: #a7f3d0; }
+    footer { color:#64748b; padding: 40px 0 60px; text-align:center; }
+    .pill { padding: 6px 10px; border-radius: 999px; border:1px dashed rgba(255,255,255,.15); color:#94a3b8; font-size:12px; }
+    .mini { font-size:12px; color:#9ca3af; }
+    .timeline { display:grid; gap:8px; }
+    .event { display:grid; grid-template-columns: 22px 1fr; gap:10px; align-items:start; }
+    .dot { width: 10px; height:10px; border-radius:50%; margin-top:6px; background: var(--brand-2); box-shadow: 0 0 0 4px rgba(6,182,212,.15); }
+    .map { aspect-ratio: 16/7; background: linear-gradient(180deg, #0b1220, #0b1725); border-radius: 12px; position: relative; border:1px solid rgba(255,255,255,.08); }
+    .svgline { position:absolute; inset:12px; }
+    .legend { position:absolute; left:12px; bottom:12px; display:flex; gap:8px; align-items:center; font-size:12px; color:#cbd5e1; background: rgba(17,24,39,.6); border:1px solid rgba(255,255,255,.08); padding:6px 8px; border-radius: 10px; }
+    .dot2 { width:10px; height:10px; border-radius:50%; background: var(--brand); }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="badges">
+          <span class="badge">Primrose Logistics</span>
+          <span class="badge">Karachi → London</span>
+          <span class="badge">Demo</span>
+        </div>
+        <h1>Supply Chain Tracking Platform</h1>
+        <p class="lead">A single place where importers and exporters track containers, view documents and invoices, and get real‑time updates on every milestone from Karachi port to London.</p>
+        <div class="cta">
+          <button class="btn" onclick="document.getElementById('track').scrollIntoView({behavior:'smooth'})">Track a Shipment</button>
+          <a class="btn secondary" href="https://primroselogistic.co.uk/" target="_blank" rel="noopener">Company Website ↗</a>
+        </div>
+        <div class="flex" style="margin-top:14px">
+          <span class="pill">Role‑based access</span>
+          <span class="pill">Document Vault</span>
+          <span class="pill">Invoicing</span>
+          <span class="pill">ERP Connect</span>
+          <span class="pill">API‑ready</span>
+        </div>
+      </div>
+      <div class="frame">
+        <img class="cover" src="screencapture-primroselogistic-co-uk-2025-08-13-18_34_14.png" alt="Primrose Logistics" onerror="this.style.display='none'">
+        <div class="overlay-card mini">
+          <strong>Live KPIs (demo)</strong> • Containers in transit: <span class="kpi">42</span> • At port: 7 • Cleared: 15
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="track" class="grid cols-2">
+      <div class="card">
+        <h3>Track a Shipment</h3>
+        <p class="muted">Enter a container number (e.g., <span class="hl">PRMU1234567</span>) or booking reference to preview status, timeline, and documents.</p>
+        <div class="flex" style="margin-top:8px">
+          <input id="q" class="input" placeholder="Container / Booking / BL No." />
+          <button class="btn" onclick="lookup()">Search</button>
+        </div>
+        <div id="result" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <h3>Route Map (Demo)</h3>
+        <p class="muted">Simplified visualization of Karachi → London lane.</p>
+        <div class="map">
+          <svg class="svgline" viewBox="0 0 100 45" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#06b6d4"/>
+                <stop offset="100%" stop-color="#22c55e"/>
+              </linearGradient>
+            </defs>
+            <circle cx="20" cy="32" r="1.6" fill="#06b6d4"/>
+            <text x="20" y="36" font-size="3" fill="#93c5fd">Karachi</text>
+            <circle cx="84" cy="14" r="1.6" fill="#22c55e"/>
+            <text x="78" y="10" font-size="3" fill="#bbf7d0">London</text>
+            <path d="M20,32 C35,26 55,18 84,14" stroke="url(#g)" stroke-width="0.8" fill="none"/>
+          </svg>
+          <div class="legend"><span class="dot2"></span> Estimated voyage path</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid cols-3" style="margin-top:12px">
+      <div class="card">
+        <h3>Container Tracking</h3>
+        <p class="muted">Milestones from booking → gate‑in → vessel departure → transshipment → arrival → customs → delivery. Automatic EDI/API updates from carriers and port systems.</p>
+      </div>
+      <div class="card">
+        <h3>Commercial Documents</h3>
+        <p class="muted">Store Bills of Lading, Commercial Invoices, Packing Lists, COO, Form‑E, and more. Versioned, searchable, and sharable with audit logs.</p>
+      </div>
+      <div class="card">
+        <h3>Invoicing & Payments</h3>
+        <p class="muted">Generate pro‑forma and final invoices, apply surcharges and taxes, and reconcile payments. Export to ERP (SAP, Dynamics, Oracle) via API/webhooks.</p>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:18px">
+      <div class="flex" style="justify-content:space-between">
+        <h3>Active Shipments (Sample Data)</h3>
+        <span class="mini">Demo table — filter using the search box</span>
+      </div>
+      <div class="flex" style="margin: 8px 0">
+        <input id="filter" class="input" placeholder="Filter by container, consignee, status..." oninput="filterTable()"/>
+      </div>
+      <div style="max-height: 360px; overflow:auto; border-radius: 12px; border:1px solid rgba(255,255,255,.06)">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th>Container</th><th>Type</th><th>Origin</th><th>Destination</th><th>ETD</th><th>ETA</th><th>Status</th><th>Consignee</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid cols-2" style="margin-top:18px">
+      <div class="card">
+        <h3>ERP Connect</h3>
+        <p class="muted">Two‑way sync with your ERP for <em>customers, vendors, POs, GL codes, invoices,</em> and <em>payments</em>. Choices: REST Webhooks, SFTP drops, or iPaaS (Mulesoft/Make/Zapier).</p>
+        <div class="flex">
+          <div class="stat"><span class="kpi">3</span> live sync flows (demo)</div>
+          <div class="stat"><span class="kpi">~2m</span> update latency</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Compliance & Security</h3>
+        <p class="muted">Role‑based access, audit trails, document redaction, and encryption at rest/in transit. Optional blockchain notarization to prove document integrity.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="mini">Demo generated: 2025-08-13 16:42. This is a static prototype intended for client review.</div>
+  </footer>
+
+<script>
+// --- Demo data ---
+const shipments = [
+  {
+    id: "PRMU1234567", type: "40' HC", origin: "KHI (Karachi)", dest: "LON (London)", etd: "2025-08-15", eta: "2025-09-02",
+    status: "In Transit", statusClass: "s-intransit", consignee: "Apex Imports Ltd",
+    timeline: [
+      ["2025-08-09 10:22", "Booking confirmed"],
+      ["2025-08-11 15:05", "Gate-in full at Karachi Port"],
+      ["2025-08-13 02:10", "Vessel departed — MV Ocean Dawn"],
+      ["2025-08-22 18:30", "Transshipment at Jebel Ali"],
+      ["2025-08-24 04:00", "Vessel departed — MV Atlantic Star"],
+      ["2025-09-02 08:00", "ETA London Gateway"]
+    ],
+    docs: ["Bill of Lading", "Commercial Invoice", "Packing List", "Certificate of Origin"]
+  },
+  {
+    id: "MSCU7654321", type: "20' GP", origin: "KHI (Karachi)", dest: "LON (London)", etd: "2025-08-12", eta: "2025-08-31",
+    status: "At Destination Port", statusClass: "s-atport", consignee: "Primrose London Ltd",
+    timeline: [
+      ["2025-08-06 09:40", "Booking confirmed"],
+      ["2025-08-08 16:10", "Gate-in full at Karachi Port"],
+      ["2025-08-10 01:15", "Vessel departed — MV Eastern Sky"],
+      ["2025-08-30 06:00", "Arrived London Gateway — pending customs"]
+    ],
+    docs: ["Bill of Lading", "Commercial Invoice", "Insurance Certificate"]
+  },
+  {
+    id: "TGHU9988776", type: "40' Reefer", origin: "KHI (Karachi)", dest: "LON (London)", etd: "2025-08-10", eta: "2025-08-28",
+    status: "Customs Cleared", statusClass: "s-cleared", consignee: "FreshFoods UK",
+    timeline: [
+      ["2025-08-04 10:00", "Booking confirmed"],
+      ["2025-08-06 18:30", "Gate-in full at Karachi Port"],
+      ["2025-08-08 03:00", "Vessel departed — MV Coral Bay"],
+      ["2025-08-27 09:30", "Arrived London Gateway"],
+      ["2025-08-27 16:15", "Customs cleared"]
+    ],
+    docs: ["BL", "Commercial Invoice", "Packing List", "Phyto Certificate", "Temp Log"]
+  },
+  {
+    id: "APZU1122334", type: "40' HC", origin: "KHI (Karachi)", dest: "LON (London)", etd: "2025-08-01", eta: "2025-08-20",
+    status: "Delivered", statusClass: "s-delivered", consignee: "Evergreen Retailers",
+    timeline: [
+      ["2025-07-26 11:28", "Booking confirmed"],
+      ["2025-07-28 21:00", "Gate-in full at Karachi Port"],
+      ["2025-07-30 02:40", "Vessel departed — MV Blue Horizon"],
+      ["2025-08-19 14:10", "Arrived London Gateway"],
+      ["2025-08-20 18:45", "Delivered — Signed POD"]
+    ],
+    docs: ["BL", "Invoice", "Packing List", "POD"]
+  }
+];
+
+function renderTable() {
+  const tbody = document.querySelector("#tbl tbody");
+  tbody.innerHTML = "";
+  shipments.forEach(s => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><a href="#" onclick="openShipment('${s.id}');return false;">${s.id}</a></td>
+      <td>${s.type}</td>
+      <td>${s.origin}</td>
+      <td>${s.dest}</td>
+      <td>${s.etd}</td>
+      <td>${s.eta}</td>
+      <td><span class="status ${'s-'+s.status.replace(/\\s/g,'').toLowerCase()}">${s.status}</span></td>
+      <td>${s.consignee}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+function filterTable() {
+  const v = document.getElementById("filter").value.toLowerCase();
+  const rows = document.querySelectorAll("#tbl tbody tr");
+  rows.forEach(r => {
+    r.style.display = r.innerText.toLowerCase().includes(v) ? "" : "none";
+  });
+}
+function openShipment(id) {
+  const s = shipments.find(x => x.id === id);
+  if (!s) return;
+  const el = document.getElementById("result");
+  const events = s.timeline.map(([t, m]) => `
+    <div class="event">
+      <div class="dot"></div>
+      <div><div><strong>${m}</strong></div><div class="mini">${t}</div></div>
+    </div>
+  `).join("");
+  const docs = s.docs.map(d => `<li><a href="#">${d}</a> <span class="mini">(demo)</span></li>`).join("");
+  el.innerHTML = `
+    <div class="card">
+      <div class="flex" style="justify-content:space-between; align-items: start;">
+        <div>
+          <div class="mini">Container</div>
+          <h3 style="margin:2px 0 8px">${s.id} <span class="status ${s.statusClass}">${s.status}</span></h3>
+          <div class="mini">Route: ${s.origin} → ${s.dest}</div>
+          <div class="mini">ETD: ${s.etd} • ETA: ${s.eta}</div>
+        </div>
+        <div class="stat"><span class="kpi">Docs: ${s.docs.length}</span></div>
+      </div>
+      <div class="grid cols-2" style="margin-top:10px">
+        <div>
+          <h3>Timeline</h3>
+          <div class="timeline">${events}</div>
+        </div>
+        <div>
+          <h3>Documents</h3>
+          <ul>${docs}</ul>
+          <div class="mini" style="margin-top:8px">* In production, original files are stored, versioned and access‑controlled.</div>
+        </div>
+      </div>
+    </div>
+  `;
+  el.scrollIntoView({behavior:"smooth"});
+}
+function lookup() {
+  const v = document.getElementById("q").value.trim();
+  if (!v) { alert("Enter a container or booking number"); return; }
+  const s = shipments.find(x => x.id.toLowerCase() === v.toLowerCase());
+  if (s) { openShipment(s.id); }
+  else {
+    document.getElementById("result").innerHTML = `
+      <div class="card"><strong>No match.</strong> This is demo data. Try <span class="hl">PRMU1234567</span> or click any container in the table.</div>`;
+  }
+}
+renderTable();
+</script>
+</body>
+</html>
